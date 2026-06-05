@@ -6,12 +6,15 @@ import districtAdminsImg from '@/public/district-admins.png';
 import earlyLearningImg from '@/public/early-learning.png';
 import elementaryImg from '@/public/elementary.png';
 import secondaryImg from '@/public/secondary.png';
+import { useIntersectionObserver } from '@/lib/use-intersection-observer';
 
 interface CorePillarsProps {
   language: 'TR' | 'EN';
 }
 
 export function CorePillars({ language }: CorePillarsProps) {
+  const [ref, hasIntersected] = useIntersectionObserver(0.05);
+
   const content = language === 'EN'
     ? {
       sectionTitle: 'Explore our Solutions',
@@ -68,11 +71,17 @@ export function CorePillars({ language }: CorePillarsProps) {
       ]
     };
 
+  const delayClasses = ['delay-0', 'delay-100', 'delay-200', 'delay-300'];
+
   return (
-    <section className="py-20 md:py-28 bg-white">
+    <section ref={ref} className="py-20 md:py-28 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center space-y-4 mb-16">
+        <div 
+          className={`text-center space-y-4 mb-16 transition-all duration-1000 transform ${
+            hasIntersected ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+          }`}
+        >
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-primary">
             {content.sectionTitle}
           </h2>
@@ -87,7 +96,11 @@ export function CorePillars({ language }: CorePillarsProps) {
             return (
               <div
                 key={index}
-                className="flex flex-col items-center text-center space-y-5 p-6 rounded-2xl border border-muted bg-gradient-to-b from-white to-muted/20 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 h-full"
+                className={`flex flex-col items-center text-center space-y-5 p-6 rounded-2xl border border-muted bg-gradient-to-b from-white to-muted/20 shadow-sm hover:shadow-xl hover:-translate-y-1 h-full transition-all duration-700 transform ${
+                  hasIntersected 
+                    ? 'opacity-100 translate-y-0' 
+                    : 'opacity-0 translate-y-12'
+                } ${delayClasses[index]}`}
               >
                 {/* Image */}
                 <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-white border border-muted/50">

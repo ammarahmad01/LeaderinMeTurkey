@@ -1,10 +1,14 @@
 'use client';
 
+import { useIntersectionObserver } from '@/lib/use-intersection-observer';
+
 interface ProudPartnersProps {
   language: 'TR' | 'EN';
 }
 
 export function ProudPartners({ language }: ProudPartnersProps) {
+  const [ref, hasIntersected] = useIntersectionObserver(0.05);
+
   const content = language === 'EN'
     ? {
         sectionTitle: 'Our Proud Partners',
@@ -165,12 +169,18 @@ export function ProudPartners({ language }: ProudPartnersProps) {
         ]
       };
 
+  const delayClasses = ['delay-0', 'delay-[75ms]', 'delay-[150ms]', 'delay-[225ms]', 'delay-[300ms]', 'delay-[375ms]'];
+
   return (
-    <section className="py-16 md:py-24 bg-[#fcfcfc] border-b border-muted">
+    <section ref={ref} className="py-16 md:py-24 bg-[#fcfcfc] border-b border-muted overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="text-center space-y-4 mb-16">
+        <div 
+          className={`text-center space-y-4 mb-16 transition-all duration-1000 transform ${
+            hasIntersected ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+          }`}
+        >
           <h2 className="text-3xl md:text-4xl font-bold text-primary tracking-tight">
             {content.sectionTitle}
           </h2>
@@ -183,25 +193,30 @@ export function ProudPartners({ language }: ProudPartnersProps) {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 items-center justify-items-center">
           {content.partners.map((partner, index) => {
             return (
-              <div
+              <a
                 key={index}
-                className="flex flex-col items-center justify-center space-y-3 group"
+                href="#"
+                className={`flex flex-col items-center justify-center space-y-3 group cursor-pointer focus:outline-none transition-all duration-700 transform ${
+                  hasIntersected 
+                    ? 'opacity-100 translate-y-0 scale-100' 
+                    : 'opacity-0 translate-y-8 scale-95'
+                } ${delayClasses[index]}`}
               >
                 {/* Logo wrapper with grayscale filter and opacity transitions */}
-                <div className="w-24 h-24 rounded-2xl bg-white border border-muted shadow-sm flex items-center justify-center grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-300">
+                <div className="w-24 h-24 rounded-2xl bg-white border border-muted shadow-sm flex items-center justify-center grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-active:grayscale-0 group-active:opacity-100 group-focus:grayscale-0 group-focus:opacity-100 group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-300">
                   {partner.logo}
                 </div>
 
                 {/* Partner Metadata */}
                 <div className="text-center">
-                  <h4 className="font-semibold text-sm text-foreground/80 group-hover:text-primary transition-colors">
+                  <h4 className="font-semibold text-sm text-foreground/80 group-hover:text-primary group-active:text-primary group-focus:text-primary transition-colors">
                     {partner.name}
                   </h4>
                   <p className="text-xs text-foreground/50">
                     {partner.subText}
                   </p>
                 </div>
-              </div>
+              </a>
             );
           })}
         </div>
@@ -210,3 +225,4 @@ export function ProudPartners({ language }: ProudPartnersProps) {
     </section>
   );
 }
+

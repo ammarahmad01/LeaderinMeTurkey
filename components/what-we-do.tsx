@@ -5,12 +5,16 @@ import { ArrowRight } from 'lucide-react';
 import pillarLeadershipImg from '@/public/pillar-leadership.png';
 import pillarCultureImg from '@/public/pillar-culture.png';
 import pillarAcademicsImg from '@/public/pillar-academics.png';
+import { useIntersectionObserver } from '@/lib/use-intersection-observer';
 
 interface WhatWeDoProps {
   language: 'TR' | 'EN';
 }
 
 export function WhatWeDo({ language }: WhatWeDoProps) {
+  const [topRef, topIntersected] = useIntersectionObserver(0.05);
+  const [bottomRef, bottomIntersected] = useIntersectionObserver(0.05);
+
   const content = language === 'EN'
     ? {
         sectionTitle: 'What We Do',
@@ -69,15 +73,21 @@ export function WhatWeDo({ language }: WhatWeDoProps) {
         ]
       };
 
+  const cardDelayClasses = ['delay-0', 'delay-100', 'delay-200'];
+
   return (
-    <section className="py-20 md:py-28 bg-[#fdfdfd] border-t border-muted">
+    <section className="py-20 md:py-28 bg-[#fdfdfd] border-t border-muted overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Top Section: Diagram + Paragraph */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <div ref={topRef} className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           
           {/* Diagram (Left Column on Desktop) */}
-          <div className="lg:col-span-5 flex items-center justify-center py-4 sm:py-8 overflow-hidden w-full">
+          <div 
+            className={`lg:col-span-5 flex items-center justify-center py-4 sm:py-8 overflow-hidden w-full transition-all duration-1000 transform ${
+              topIntersected ? 'opacity-100 translate-x-0 scale-100' : 'opacity-0 -translate-x-12 scale-95'
+            }`}
+          >
             <div className="relative w-[300px] h-[300px] sm:w-[440px] sm:h-[440px] flex items-center justify-center select-none">
               
               {/* Scale container on mobile screen */}
@@ -118,7 +128,11 @@ export function WhatWeDo({ language }: WhatWeDoProps) {
           </div>
 
           {/* Description (Right Column on Desktop) */}
-          <div className="lg:col-span-7 space-y-6">
+          <div 
+            className={`lg:col-span-7 space-y-6 transition-all duration-1000 transform ${
+              topIntersected ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-12'
+            }`}
+          >
             <h2 className="text-4xl md:text-5xl font-bold text-primary tracking-tight">
               {content.sectionTitle}
             </h2>
@@ -130,12 +144,14 @@ export function WhatWeDo({ language }: WhatWeDoProps) {
         </div>
 
         {/* Bottom Section: Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-20">
+        <div ref={bottomRef} className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-20">
           {content.cards.map((card, index) => {
             return (
               <div
                 key={index}
-                className="bg-white rounded-2xl border border-muted shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col h-full group"
+                className={`bg-white rounded-2xl border border-muted shadow-sm hover:shadow-xl hover:-translate-y-1.5 overflow-hidden flex flex-col h-full group transition-all duration-700 transform ${
+                  bottomIntersected ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'
+                } ${cardDelayClasses[index]}`}
               >
                 {/* Card Image */}
                 <div className="relative w-full aspect-[16/10] overflow-hidden">

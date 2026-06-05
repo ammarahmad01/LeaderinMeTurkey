@@ -1,12 +1,15 @@
 'use client';
 
 import { Star } from 'lucide-react';
+import { useIntersectionObserver } from '@/lib/use-intersection-observer';
 
 interface TestimonialsProps {
   language: 'TR' | 'EN';
 }
 
 export function Testimonials({ language }: TestimonialsProps) {
+  const [ref, hasIntersected] = useIntersectionObserver(0.05);
+
   const content = language === 'EN'
     ? {
         sectionTitle: 'What Educators Say',
@@ -49,11 +52,17 @@ export function Testimonials({ language }: TestimonialsProps) {
         ]
       };
 
+  const delayClasses = ['delay-0', 'delay-100', 'delay-200'];
+
   return (
-    <section className="py-20 md:py-28 bg-muted">
+    <section ref={ref} className="py-20 md:py-28 bg-muted overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center space-y-4 mb-16">
+        <div 
+          className={`text-center space-y-4 mb-16 transition-all duration-1000 transform ${
+            hasIntersected ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+          }`}
+        >
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-primary">
             {content.sectionTitle}
           </h2>
@@ -64,7 +73,9 @@ export function Testimonials({ language }: TestimonialsProps) {
           {content.testimonials.map((testimonial, index) => (
             <div
               key={index}
-              className="bg-white rounded-xl shadow-sm p-8 space-y-6 hover:shadow-lg transition-shadow duration-300"
+              className={`bg-white rounded-xl shadow-sm p-8 space-y-6 hover:shadow-lg transition-all duration-700 transform ${
+                hasIntersected ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'
+              } ${delayClasses[index]}`}
             >
               {/* Stars */}
               <div className="flex gap-1">

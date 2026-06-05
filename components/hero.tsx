@@ -4,12 +4,15 @@ import { Button } from '@/components/ui/button';
 import { Play } from 'lucide-react';
 import Image from 'next/image';
 import bookImg from '@/public/L-R-book.webp';
+import { useIntersectionObserver } from '@/lib/use-intersection-observer';
 
 interface HeroProps {
   language: 'TR' | 'EN';
 }
 
 export function Hero({ language }: HeroProps) {
+  const [ref, hasIntersected] = useIntersectionObserver(0.05);
+
   const content = language === 'EN' 
     ? {
         headline: 'Where great leaders build leaders.',
@@ -30,18 +33,30 @@ export function Hero({ language }: HeroProps) {
       <div className="absolute inset-0 bg-gradient-to-br from-muted via-white to-white opacity-60" />
       
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <div ref={ref} className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           {/* Left side - Content */}
           <div className="space-y-6">
-            <h1 className="text-balance text-4xl md:text-5xl lg:text-6xl font-bold text-primary leading-tight">
+            <h1 
+              className={`text-balance text-4xl md:text-5xl lg:text-6xl font-bold text-primary leading-tight transition-all duration-1000 transform ${
+                hasIntersected ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+              }`}
+            >
               {content.headline}
             </h1>
-            <p className="text-pretty text-lg text-foreground/70 leading-relaxed max-w-xl">
+            <p 
+              className={`text-pretty text-lg text-foreground/70 leading-relaxed max-w-xl transition-all duration-1000 delay-100 transform ${
+                hasIntersected ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+              }`}
+            >
               {content.subtitle}
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
+            <div 
+              className={`flex flex-col sm:flex-row gap-4 pt-4 transition-all duration-1000 delay-200 transform ${
+                hasIntersected ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+              }`}
+            >
               <Button
                 className="bg-secondary hover:bg-secondary/90 text-white font-semibold px-8 py-6 text-base"
               >
@@ -58,7 +73,11 @@ export function Hero({ language }: HeroProps) {
           </div>
 
           {/* Right side - Visual element */}
-          <div className="hidden md:flex items-center justify-center">
+          <div 
+            className={`flex items-center justify-center pt-10 md:pt-0 transition-all duration-1000 delay-300 transform ${
+              hasIntersected ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+            }`}
+          >
             <div className="relative w-full max-w-md flex items-center justify-center">
               {/* Subtle background glow */}
               <div className="absolute w-72 h-72 bg-gradient-to-br from-secondary/30 to-primary/20 rounded-full blur-3xl opacity-70 -z-10" />
